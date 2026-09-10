@@ -1,0 +1,6 @@
+AI Calisthenics Hypertrophy Engine - Complete workout, warming-up, tempo coaching, and progression system.
+Converted into a dart tracker and scoreboard with ar functions
+An AI-powered expert that analyzes your long-form videos and identifies the best moments to turn into viral YouTube Shorts, complete with titles, descriptions, and editing suggestions.
+A forensic data analytics tool for processing social exports and personal data with advanced insights and visualization.
+Nexus-Roulette Wizard Operator
+A high-end technical analytics dashboard for professional roulette 'Advantage Play', incorporating physics-based predictions, sector bias analysis, and Romanosky bankroll management.
