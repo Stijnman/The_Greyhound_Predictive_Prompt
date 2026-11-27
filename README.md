@@ -10,6 +10,7 @@ A research-first sports probability and value-analysis engine. The initial imple
 - CSV ingestion with required-column checks and duplicate-ID rejection.
 - Chronological train/test splitting (no random shuffling).
 - Settled-ledger metrics: Brier score, log loss, flat-unit ROI, price CLV and calibration summaries.
+- Deterministic event-cluster bootstrap ROI interval; suppressed below 30 settled independent events.
 - CLI: `edge9000 evaluate examples/synthetic_predictions.csv`.
 - Automated tests and GitHub Actions CI.
 
