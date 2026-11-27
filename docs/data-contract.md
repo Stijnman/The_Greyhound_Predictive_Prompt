@@ -30,6 +30,7 @@ Timestamps must be ISO-8601 with an explicit UTC offset (for example `2026-11-27
 - Record model version, feature cutoff and source for every prediction.
 - Do not use closing odds, final lineups, results or post-event statistics as pre-event model features.
 - Keep competitions and market definitions consistent across train/test periods.
+- Split by distinct event time, keeping every market/selection for the same event in the same partition. The evaluator rejects inconsistent scheduled start times for a repeated event ID.
 - Deduplicate by prediction ID; preserve event ID for grouping related markets.
 - Keep pending predictions in the ledger but exclude them from settled performance metrics.
 
