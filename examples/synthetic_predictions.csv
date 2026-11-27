@@ -1,0 +1,5 @@
+prediction_id,event_id,sport,competition,market,selection,bookmaker,captured_at,event_start,odds,estimated_probability,outcome,closing_odds,model_version
+synthetic-001,event-001,football,Example League,match_winner,home,synthetic,2026-01-01T10:00:00Z,2026-01-01T12:00:00Z,2.10,0.52,1,2.00,demo-v0
+synthetic-002,event-002,tennis,Example Tour,match_winner,player_a,synthetic,2026-01-02T10:00:00Z,2026-01-02T13:00:00Z,1.90,0.56,0,1.85,demo-v0
+synthetic-003,event-003,basketball,Example League,match_winner,away,synthetic,2026-01-03T10:00:00Z,2026-01-03T14:00:00Z,2.20,0.48,,2.15,demo-v0
+synthetic-004,event-004,ice_hockey,Example League,match_winner,home,synthetic,2026-01-04T10:00:00Z,2026-01-04T15:00:00Z,1.75,0.60,1,1.80,demo-v0
