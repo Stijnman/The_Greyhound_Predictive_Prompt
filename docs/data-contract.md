@@ -39,5 +39,6 @@ Timestamps must be ISO-8601 with an explicit UTC offset (for example `2026-11-27
 - Log loss: penalises confident incorrect predictions; lower is better.
 - Flat-stake ROI: net result assuming one unit staked on every settled prediction, divided by settled count.
 - Price CLV: `captured_odds / closing_odds - 1`; positive means the captured price was larger than the closing price for the same selection. This is a price comparison, not proof of predictive skill.
+- 95% ROI uncertainty: deterministic event-cluster bootstrap, resampling whole `event_id` groups to avoid treating multiple selections from one event as independent. The engine suppresses the interval below 30 settled event clusters.
 
 Metrics are descriptive. A small or selected sample is not evidence of a durable edge. Reports must always show sample size and uncertainty intervals before any conclusions.
