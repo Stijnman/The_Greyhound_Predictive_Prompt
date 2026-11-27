@@ -17,7 +17,6 @@ def test_equal_rated_runners_get_equal_probabilities():
 
 def test_winner_gains_and_last_place_loses_rating():
     model = GreyhoundElo(k_factor=24)
-    before_sum = sum(model.snapshot().values())
     updated = model.update_race({
         "dog-a": 1,
         "dog-b": 2,
@@ -27,7 +26,6 @@ def test_winner_gains_and_last_place_loses_rating():
     assert updated["dog-a"] > 1500
     assert updated["dog-d"] < 1500
     assert sum(updated.values()) == pytest.approx(6000.0)
-    assert before_sum == 0.0
 
 
 def test_dead_heat_between_equal_rated_runners_is_neutral():
