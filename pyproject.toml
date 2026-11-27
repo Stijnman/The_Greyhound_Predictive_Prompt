@@ -9,6 +9,9 @@ description = "Research-first sports probability and value analysis"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.scripts]
+edge9000 = "edge9000.cli:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
