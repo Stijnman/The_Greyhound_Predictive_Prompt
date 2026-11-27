@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -12,7 +12,7 @@ from edge9000.evaluation import (
 
 
 def make_prediction(index, days, probability, odds, outcome, closing=None):
-    start = datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(days=days)
+    start = datetime(2026, 1, 1, tzinfo=UTC) + timedelta(days=days)
     return Prediction(
         prediction_id=f"p-{index}",
         event_id=f"e-{index}",
