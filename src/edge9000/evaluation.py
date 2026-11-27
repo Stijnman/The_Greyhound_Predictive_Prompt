@@ -199,12 +199,22 @@ def chronological_split(
     """Split by event start time; no random shuffling and no temporal overlap."""
     if not 0 < train_fraction < 1:
         raise ValueError("train_fraction must be strictly between 0 and 1")
-    ordered = sorted(predictions, key=lambda item: item.event_start)
-    split_at = int(len(ordered) * train_fraction)
-    if split_at < 1 or split_at >= len(ordered):
-        raise ValueError("at least two predictions are required for a chronological split")
-    train, test = ordered[:split_at], ordered[split_at:]
-    if max(item.event_start for item in train) > min(item.event_start for item in test):
+    event_times: dict[str, datetime] = {}
+    for item in predictions:
+        previous = event_times.setdefault(item.event_id, item.event_start)
+        if previous != item.event_start:
+            raise ValueError(f"event_id {item.event_id} has inconsistent event_start values")
+
+    ordered_times = sorted(set(event_times.values()))
+    split_at = int(len(ordered_times) * train_fraction)
+    if split_at < 1 or split_at >= len(ordered_times):
+        raise ValueError("at least two distinct event times are required for a chronological split")
+    cutoff = ordered_times[split_at]
+    train = [item for item in predictions if item.event_start < cutoff]
+    test = [item for item in predictions if item.event_start >= cutoff]
+    if not train or not test:
+        raise RuntimeError("chronological split produced an empty partition")
+    if max(item.event_start for item in train) >= min(item.event_start for item in test):
         raise RuntimeError("chronological split invariant violated")
     return train, test
 
