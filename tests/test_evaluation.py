@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from math import log
 
@@ -132,3 +133,29 @@ def test_small_sample_does_not_get_misleading_roi_interval():
     report = evaluate_predictions(rows)
     assert report.roi_ci95_lower is None
     assert report.roi_ci95_upper is None
+
+
+def test_chronological_split_keeps_all_markets_for_same_event_together():
+    rows = [
+        make_prediction(1, 1, 0.55, 2.0, 1),
+        make_prediction(2, 2, 0.55, 2.0, 0),
+        make_prediction(3, 3, 0.55, 2.0, 1),
+        make_prediction(4, 4, 0.55, 2.0, 0),
+    ]
+    rows.append(replace(rows[0], prediction_id="p-1-total", market="total_goals"))
+    train, test = chronological_split(rows, 0.5)
+    train_ids = {row.prediction_id for row in train}
+    test_ids = {row.prediction_id for row in test}
+    assert {"p-1", "p-1-total"} <= train_ids
+    assert "p-1" not in test_ids
+    assert "p-1-total" not in test_ids
+
+
+def test_chronological_split_rejects_moving_event_start_for_same_event():
+    rows = [
+        make_prediction(1, 1, 0.55, 2.0, 1),
+        replace(make_prediction(2, 2, 0.55, 2.0, 0), event_id="e-1"),
+        make_prediction(3, 3, 0.55, 2.0, 1),
+    ]
+    with pytest.raises(ValueError, match="inconsistent event_start"):
+        chronological_split(rows, 0.5)
