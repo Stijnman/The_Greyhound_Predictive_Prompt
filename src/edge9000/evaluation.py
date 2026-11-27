@@ -7,6 +7,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from math import log
 from pathlib import Path
+from random import Random
 
 
 def _parse_timestamp(value: str, field: str) -> datetime:
@@ -73,6 +74,9 @@ class EvaluationReport:
     mean_price_clv: float | None
     average_predicted_probability: float | None
     observed_win_rate: float | None
+    independent_event_clusters: int
+    roi_ci95_lower: float | None
+    roi_ci95_upper: float | None
 
 
 def load_predictions_csv(path: str | Path) -> list[Prediction]:
@@ -119,12 +123,40 @@ def load_predictions_csv(path: str | Path) -> list[Prediction]:
     return rows
 
 
+def _cluster_bootstrap_roi_interval(
+    settled: list[Prediction], resamples: int = 2000, seed: int = 1729
+) -> tuple[float | None, float | None]:
+    """Event-cluster bootstrap CI; returns no interval with fewer than 30 events."""
+    clusters: dict[str, list[float]] = {}
+    for item in settled:
+        profit = item.odds - 1 if item.outcome == 1 else -1.0
+        clusters.setdefault(item.event_id, []).append(profit)
+    keys = sorted(clusters)
+    if len(keys) < 30:
+        return None, None
+
+    rng = Random(seed)
+    estimates: list[float] = []
+    for _ in range(resamples):
+        sampled = [rng.choice(keys) for _ in keys]
+        total_profit = sum(profit for key in sampled for profit in clusters[key])
+        total_bets = sum(len(clusters[key]) for key in sampled)
+        estimates.append(total_profit / total_bets)
+    estimates.sort()
+    lower = estimates[int(0.025 * (len(estimates) - 1))]
+    upper = estimates[int(0.975 * (len(estimates) - 1))]
+    return lower, upper
+
+
 def evaluate_predictions(predictions: list[Prediction]) -> EvaluationReport:
     """Evaluate settled binary predictions; pending entries are excluded from metrics."""
     settled = [item for item in predictions if item.outcome is not None]
     pending = len(predictions) - len(settled)
     if not settled:
-        return EvaluationReport(len(predictions), 0, pending, None, None, None, None, None, None)
+        return EvaluationReport(
+            len(predictions), 0, pending, None, None, None, None, None, None,
+            0, None, None,
+        )
 
     eps = 1e-15
     brier = sum(
@@ -142,6 +174,7 @@ def evaluate_predictions(predictions: list[Prediction]) -> EvaluationReport:
         item.odds / item.closing_odds - 1
         for item in settled if item.closing_odds is not None
     ]
+    ci_lower, ci_upper = _cluster_bootstrap_roi_interval(settled)
     return EvaluationReport(
         total_predictions=len(predictions),
         settled_predictions=len(settled),
@@ -154,6 +187,9 @@ def evaluate_predictions(predictions: list[Prediction]) -> EvaluationReport:
             sum(item.estimated_probability for item in settled) / len(settled)
         ),
         observed_win_rate=sum(int(item.outcome) for item in settled) / len(settled),
+        independent_event_clusters=len({item.event_id for item in settled}),
+        roi_ci95_lower=ci_lower,
+        roi_ci95_upper=ci_upper,
     )
 
 
