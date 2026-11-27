@@ -112,3 +112,22 @@ def test_csv_loader_requires_timezone_and_deduplicates(tmp_path):
     )
     with pytest.raises(ValueError, match="duplicate prediction_id"):
         load_predictions_csv(csv_file)
+
+
+def test_roi_uncertainty_requires_independent_event_sample():
+    rows = [
+        make_prediction(index, index, 0.52, 2.0, index % 2, 1.95)
+        for index in range(1, 31)
+    ]
+    report = evaluate_predictions(rows)
+    assert report.independent_event_clusters == 30
+    assert report.roi_ci95_lower is not None
+    assert report.roi_ci95_upper is not None
+    assert report.roi_ci95_lower <= report.roi_ci95_upper
+
+
+def test_small_sample_does_not_get_misleading_roi_interval():
+    rows = [make_prediction(index, index, 0.52, 2.0, index % 2) for index in range(1, 10)]
+    report = evaluate_predictions(rows)
+    assert report.roi_ci95_lower is None
+    assert report.roi_ci95_upper is None
