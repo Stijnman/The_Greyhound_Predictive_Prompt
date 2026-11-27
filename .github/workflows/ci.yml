@@ -16,3 +16,4 @@ jobs:
       - run: python -m pip install -e ".[dev]"
       - run: pytest -q
       - run: ruff check src tests
+      - run: edge9000 evaluate examples/synthetic_predictions.csv
