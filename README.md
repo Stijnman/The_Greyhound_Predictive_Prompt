@@ -35,9 +35,9 @@ The example CSV is explicitly **synthetic test data**. It is not historical evid
 7. Segment by sport, competition, market and odds range; account for correlated selections.
 8. Require robust out-of-sample results over multiple periods before considering any real-money use.
 
-## Data contract
+## Data contract and source rights
 
-See [docs/data-contract.md](docs/data-contract.md). A prediction is rejected if its capture timestamp is not timezone-aware or is not earlier than event start. Pending rows remain in the ledger but do not enter settled metrics. Pushes, voids, dead heats and other non-binary settlement cases need sport-specific normalisation; they must not be silently treated as losses.
+See [docs/data-contract.md](docs/data-contract.md) and [docs/DATA_SOURCES_AND_RIGHTS.md](docs/DATA_SOURCES_AND_RIGHTS.md). No licensed historical dataset or live provider is connected yet. A prediction is rejected if its capture timestamp is not timezone-aware or is not earlier than event start. Pending rows remain in the ledger but do not enter settled metrics. Pushes, voids, dead heats and other non-binary settlement cases need sport-specific normalisation; they must not be silently treated as losses.
 
 ## Important limits
 
