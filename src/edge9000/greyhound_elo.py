@@ -104,3 +104,5 @@ class GreyhoundElo:
     def _validate_dog_id(dog_id: str) -> None:
         if not isinstance(dog_id, str) or not dog_id.strip():
             raise ValueError("dog_id must be a non-empty string")
+        if dog_id != dog_id.strip():
+            raise ValueError("dog_id must not contain surrounding whitespace")
