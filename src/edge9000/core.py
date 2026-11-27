@@ -4,9 +4,9 @@ These functions are arithmetic helpers, not a source of predictive probabilities
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from math import isfinite
-from collections.abc import Iterable
 
 
 def _probability(value: float, name: str = "probability") -> float:
