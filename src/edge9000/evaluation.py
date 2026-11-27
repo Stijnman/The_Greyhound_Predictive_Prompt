@@ -7,7 +7,6 @@ from dataclasses import asdict, dataclass
 from datetime import datetime
 from math import log
 from pathlib import Path
-from typing import Any
 
 
 def _parse_timestamp(value: str, field: str) -> datetime:
