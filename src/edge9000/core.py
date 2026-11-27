@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
-from typing import Iterable
+from collections.abc import Iterable
 
 
 def _probability(value: float, name: str = "probability") -> float:
