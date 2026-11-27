@@ -1,44 +1,49 @@
 # Project Edge 9000
 
-A research-first, multi-sport probability and value-analysis engine. It does **not** place bets, promise profit, or treat model probabilities as facts. Initial operation is paper trading only.
-
-## Objectives
-- Analyse football, tennis, basketball and ice hockey as separate model domains.
-- Compare independently estimated probabilities with decimal odds.
-- Account for bookmaker margin using market-implied probabilities.
-- Record predictions before outcomes and evaluate out-of-sample performance.
-- Promote no model to real-money use without robust, independently verified evidence.
+A research-first sports probability and value-analysis engine. The initial implementation is deliberately **paper-trading only**: it does not place bets, connect to bwin, promise profit, or treat estimated probabilities as facts.
 
 ## Current implementation
-- Decimal-odds validation and implied probability.
-- Two-way market de-vigging.
-- Expected value and fractional-Kelly sizing calculations.
-- Strict paper-bet ledger evaluation with ROI and drawdown.
-- Unit tests for core calculations.
 
-## Non-negotiable research rules
-1. Chronological train/validation/test splits; never random-shuffle time series.
-2. Features must be available at prediction time. No result leakage.
-3. Store timestamped odds snapshots and immutable predictions.
-4. Report calibration (Brier score/log loss), ROI, closing-line value, sample size and uncertainty.
-5. Segment performance by sport, league, market and odds band.
-6. Do not infer a profitable edge from a small sample.
-7. No martingale, loss chasing, automated deposits or automated wagering.
+- Validated decimal odds, implied probabilities and two-way de-vigging.
+- Expected-value and Kelly arithmetic helpers.
+- Strict prediction ledger with timezone validation and a pre-event timestamp guard.
+- CSV ingestion with required-column checks and duplicate-ID rejection.
+- Chronological train/test splitting (no random shuffling).
+- Settled-ledger metrics: Brier score, log loss, flat-unit ROI, price CLV and calibration summaries.
+- CLI: `edge9000 evaluate examples/synthetic_predictions.csv`.
+- Automated tests and GitHub Actions CI.
 
 ## Quick start
+
 ```bash
 python -m pip install -e ".[dev]"
-pytest
+pytest -q
+edge9000 evaluate examples/synthetic_predictions.csv
 ```
 
-## Core formulas
-For decimal odds O and estimated win probability p:
-- Implied probability: 1 / O
-- Expected return per unit stake: p * O - 1
-- Two-way de-vigged probability: (1/O1) / ((1/O1) + (1/O2))
-- Full Kelly fraction: (p*O - 1) / (O - 1), floored at zero
+The example CSV is explicitly **synthetic test data**. It is not historical evidence and must never be cited as model performance.
 
-Kelly is highly sensitive to probability error. The engine defaults to zero staking recommendation; sizing is a research output only and must not be interpreted as a recommendation to gamble.
+## Research protocol
 
-## Status
-Research scaffold only. No historical data ingestion, sport-specific model, live odds feed, or verified predictive edge has been implemented yet.
+1. Obtain licensed or otherwise lawfully usable historical event, participant and odds data.
+2. Keep raw source payloads, retrieval timestamps and immutable odds snapshots.
+3. Build sport-specific features that existed before each event.
+4. Split chronologically by event time; use rolling-origin / walk-forward validation.
+5. Compare model predictions with de-vigged market probabilities.
+6. Evaluate Brier score, log loss, calibration, flat-stake ROI, price CLV, drawdown and uncertainty.
+7. Segment by sport, competition, market and odds range; account for correlated selections.
+8. Require robust out-of-sample results over multiple periods before considering any real-money use.
+
+## Data contract
+
+See [docs/data-contract.md](docs/data-contract.md). A prediction is rejected if its capture timestamp is not timezone-aware or is not earlier than event start. Pending rows remain in the ledger but do not enter settled metrics. Pushes, voids, dead heats and other non-binary settlement cases need sport-specific normalisation; they must not be silently treated as losses.
+
+## Important limits
+
+- No live data provider or historical database is connected yet.
+- No sport-specific model has been trained or validated.
+- No profitable edge has been demonstrated.
+- Kelly calculations are mathematical diagnostics only and are unsafe when probabilities are poorly estimated.
+- The €9,000 figure is an aspiration, not a forecast or achievable guarantee.
+
+The system should prefer no prediction over unsupported confidence and should never chase losses, use martingales, automate deposits or place wagers.
