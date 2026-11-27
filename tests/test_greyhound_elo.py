@@ -40,7 +40,7 @@ def test_rating_advantage_changes_normalised_probabilities():
     model.update_race({"dog-a": 1, "dog-b": 2})
     probabilities = model.predict_win_probabilities(["dog-a", "dog-b", "dog-c"])
     assert probabilities["dog-a"] > probabilities["dog-b"]
-    assert probabilities["dog-b"] > probabilities["dog-c"]
+    assert probabilities["dog-a"] > probabilities["dog-c"]
     assert sum(probabilities.values()) == pytest.approx(1.0)
 
 
