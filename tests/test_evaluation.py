@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from math import log
 
 import pytest
 
@@ -42,7 +43,7 @@ def test_evaluation_metrics_and_clv():
     assert report.settled_predictions == 2
     assert report.pending_predictions == 1
     assert report.brier_score == pytest.approx(0.16)
-    assert report.log_loss == pytest.approx(-__import__("math").log(0.6))
+    assert report.log_loss == pytest.approx(-log(0.6))
     assert report.flat_stake_roi == pytest.approx(0.0)
     assert report.mean_price_clv == pytest.approx((2.0 / 1.8) - 1.0)
     assert report.average_predicted_probability == pytest.approx(0.5)
@@ -57,7 +58,7 @@ def test_empty_settled_ledger_has_no_fake_metrics():
 
 
 def test_rejects_prediction_at_or_after_event_start():
-    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    start = datetime(2026, 1, 1, tzinfo=UTC)
     with pytest.raises(ValueError, match="before event_start"):
         Prediction(
             prediction_id="p", event_id="e", sport="tennis", competition="x",
